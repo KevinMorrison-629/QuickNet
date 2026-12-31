@@ -6,10 +6,14 @@ namespace QNET
     {
         m_server = std::make_unique<httplib::Server>();
 
-        // Set up a default error handler
+        // Set up a default error handler (preserve handler-supplied bodies such as JSON errors)
         m_server->set_error_handler(
             [](const httplib::Request &req, httplib::Response &res)
             {
+                if (!res.body.empty())
+                {
+                    return;
+                }
                 std::cerr << "[HTTP ERROR] Status: " << res.status << " for " << req.method << " " << req.path << std::endl;
                 const char *fmt = "<h1>Error %d</h1><p>%s</p>";
                 char buf[BUFSIZ];
@@ -33,7 +37,7 @@ namespace QNET
         m_server->set_default_headers({
             {"Access-Control-Allow-Origin", "*"},
             {"Access-Control-Allow-Methods", "POST, GET, OPTIONS, PUT, DELETE, PATCH"},
-            {"Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With"},
+            {"Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With, Accept"},
             {"Access-Control-Max-Age", "3600"},
         });
 
@@ -90,15 +94,33 @@ namespace QNET
         return true;
     }
 
-    void HttpServer::Run(uint16_t port)
+    void HttpServer::Run(uint16_t port) { Run("0.0.0.0", port); }
+
+    void HttpServer::Run(const std::string &host, uint16_t port)
     {
-        std::cout << "HTTP Server starting on port " << port << "..." << std::endl;
-        if (!m_server->listen("0.0.0.0", port))
+        std::cout << "HTTP Server starting on " << host << ":" << port << "..." << std::endl;
+        if (!m_server->listen(host, port))
         {
-            log_message("Failed to bind to port " + std::to_string(port));
+            log_message("Failed to bind to " + host + ":" + std::to_string(port));
             throw std::runtime_error("Server could not listen on the specified port.");
         }
     }
+
+    int HttpServer::BindToAnyPort(const std::string &host)
+    {
+        if (!m_server)
+            return -1;
+        return m_server->bind_to_any_port(host);
+    }
+
+    bool HttpServer::ListenAfterBind()
+    {
+        if (!m_server)
+            return false;
+        return m_server->listen_after_bind();
+    }
+
+    bool HttpServer::IsRunning() const { return m_server && m_server->is_running(); }
 
     void HttpServer::Stop()
     {

@@ -59,6 +59,22 @@ namespace QNET
         /// @param port The port number to listen on.
         void Run(uint16_t port);
 
+        /// @brief Starts the server and listens for connections on the specified host and port.
+        /// @param host The host/interface to bind to (e.g., "0.0.0.0" or "127.0.0.1").
+        /// @param port The port number to listen on.
+        void Run(const std::string &host, uint16_t port);
+
+        /// @brief Binds the server socket to an available ephemeral port on the given host.
+        /// @return The assigned port number on success, or -1 on failure.
+        int BindToAnyPort(const std::string &host = "127.0.0.1");
+
+        /// @brief Begins accepting connections after BindToAnyPort() succeeds.
+        /// @details This is a blocking call that runs until Stop() is called.
+        bool ListenAfterBind();
+
+        /// @brief Returns true if the server is currently running and accepting requests.
+        bool IsRunning() const;
+
         /// @brief Stops the HTTP server if it is running.
         void Stop();
 
