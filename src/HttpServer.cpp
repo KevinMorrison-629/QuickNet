@@ -5,6 +5,8 @@ namespace QNET
     HttpServer::HttpServer()
     {
         m_server = std::make_unique<httplib::Server>();
+        // Increase worker pool so long-lived SSE streams never starve regular REST requests.
+        m_server->new_task_queue = [] { return new httplib::ThreadPool(64); };
 
         // Set up a default error handler (preserve handler-supplied bodies such as JSON errors)
         m_server->set_error_handler(
