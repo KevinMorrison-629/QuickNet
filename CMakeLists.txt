@@ -27,6 +27,7 @@ endif()
 # --- Find Dependencies ---
 find_package(GameNetworkingSockets CONFIG REQUIRED)
 find_package(httplib CONFIG REQUIRED)
+find_package(ixwebsocket CONFIG REQUIRED)
 
 # --- Define the Library Target ---
 set(LIB_NAME "quicknet")
@@ -52,6 +53,7 @@ target_include_directories(${LIB_NAME} PUBLIC
 target_link_libraries(${LIB_NAME} PUBLIC
     GameNetworkingSockets::GameNetworkingSockets_s
     httplib::httplib
+    ixwebsocket::ixwebsocket
 )
 
 # --- Add the subdirectory for the test executable ---

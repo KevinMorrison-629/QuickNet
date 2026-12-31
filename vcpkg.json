@@ -6,6 +6,11 @@
         {
             "name": "cpp-httplib",
             "features": ["openssl"]
+        },
+        {
+            "name": "ixwebsocket",
+            "default-features": false,
+            "features": ["openssl"]
         }
     ]
 }
