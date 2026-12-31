@@ -38,6 +38,7 @@ namespace QNET
             {"Access-Control-Allow-Origin", "*"},
             {"Access-Control-Allow-Methods", "POST, GET, OPTIONS, PUT, DELETE, PATCH"},
             {"Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With, Accept"},
+            {"Access-Control-Expose-Headers", "Content-Disposition, Content-Length, Content-Type"},
             {"Access-Control-Max-Age", "3600"},
         });
 
